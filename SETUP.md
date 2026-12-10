@@ -1,44 +1,59 @@
-Setup Guide
-1. Prerequisites
-PHP 8.1 or newer with these extensions enabled: pdo_sqlite, openssl, curl, mbstring, dom, and iconv.
+# Setup & Safe Housekeeping Guide — Housekeeping Gmail (CuSToM MUA)
 
-A local web server (Apache, Nginx, Caddy, Laragon, or PHP's built-in server bound to 127.0.0.1).
+This guide walks through setting up **Housekeeping Gmail (CuSToM MUA)** on Windows `localhost` and running the **Strict Vigilance** archival and cleanup workflow.
 
-PowerShell 5.1+ (included in Windows) if using backup-mail.ps1.
+---
 
-2. Create Google OAuth2 Credentials
-Open the Google Cloud Console and create a project.
+## 1. Prerequisites
 
-Enable the Gmail API so OAuth2 mail scopes are available.
+* **PHP 8.1 or newer** with these extensions enabled in `php.ini`:
+  * `pdo_sqlite`
+  * `openssl`
+  * `curl`
+  * `mbstring`
+  * `dom`
+  * `iconv`
+* **Local Web Server:** Apache, Nginx, Caddy, Laragon, or PHP's built-in server bound strictly to `127.0.0.1` (`localhost`).
+* **PowerShell 5.1+** (built into Windows) if you want to run `backup-mail.ps1` outside the browser.
 
-Configure the OAuth consent screen and add your Gmail address under Test users.
+---
 
-Create OAuth 2.0 Client ID credentials (Web application) and add your local callback URL under Authorized redirect URIs:
+## 2. Create Private Data Directory Outside Web Root
 
-http://localhost/mail/auth.php (update the path if you use a different folder or port).
+Create `C:\stuff\mail-data` **outside** your web server folder (`C:\stuff\www\mail`) so OAuth2 tokens, SQLite databases, and backups are never reachable over HTTP:
 
-Download the JSON credentials file, rename it to client_secret.json, and save it to C:\stuff\mail-data\client_secret.json.
+```powershell
+New-Item -ItemType Directory -Path "C:\stuff\mail-data" -Force
+```
 
-3. Connect & Archive Your First Batch
-Visit http://localhost/mail/auth.php in your browser and click Connect Gmail with Google OAuth2.
+---
 
-Click Open Inbox, enter your Gmail address, and click Pull Next 50 Oldest.
+## 3. Configure Google OAuth2 Credentials
 
-If any older HTML messages are marked as skipped during initial sync, click Convert Skipped in the filter bar to decode and store them.
+1. Open the [Google Cloud Console](https://console.cloud.google.com/) and create a new project.
+2. Go to **APIs & Services → Library**, search for **Gmail API**, and click **Enable**.
+3. Open **APIs & Services → OAuth consent screen**, configure your app, and add your Gmail address under **Test users**.
+4. Go to **APIs & Services → Credentials → Create Credentials → OAuth client ID**:
+   * **Application type:** `Web application`
+   * **Authorized redirect URIs:** `http://localhost/mail/auth.php` *(adjust the folder or port if yours differs)*
+5. Download the JSON file, rename it to `client_secret.json`, and place it at:
+   ```text
+   C:\stuff\mail-data\client_secret.json
+   ```
 
-Safe Housekeeping Workflow
-Archive & Verify Backups First: Pull batches locally, connect your external hard drive (E:\Housekeeping-Gmail-Backups), and click Backup Archive (or run backup-mail.ps1) to create SHA-256 verified copies.
+---
 
-Inspect Top Senders: Open the Housekeeping Radar tab to review your highest-volume senders and add custom sender or keyword rules.
+## 4. Connect & Archive Your First Batch
 
-Spot-Check in Gmail: Copy a rule's shielded search query into Gmail and inspect the newest 5 and oldest 5 matching emails.
+1. Open `http://localhost/mail/auth.php` in your browser and click **Connect Gmail with Google OAuth2**.
+2. Once authorized, click **Open Inbox**, enter your Gmail address, and click **Pull Next 50 Oldest**.
+3. If older HTML emails are flagged as skipped during initial fetch, click **Convert Skipped** in the top bar to decode and archive them cleanly.
 
-Move to Trash Only: Move verified batches to Gmail's Trash without emptying Trash immediately—keeping Google's 30-day safety window alongside your dual offline SQLite backups.
+---
 
-Pre-Beta Notes
-Expect incremental updates to database schema helpers, MIME attachment handling, and search filter controls as real-world archival testing progresses.
+## 5. Safe Housekeeping Workflow ("Strict Vigilance")
 
-Your local mail.sqlite archive and timestamped backups/ snapshots remain portable standard SQLite 3 files regardless of future UI changes.
-
-License
-MIT License — free to use, inspect, and adapt for personal email archiving.
+1. **Archive & Verify Backups First:** Pull batches locally, plug in your external drive (`E:\Housekeeping-Gmail-Backups`), and click **Backup Archive** (or run `backup-mail.ps1`) until the **SHA-256** verification succeeds.
+2. **Inspect Top Senders:** Open the **Housekeeping Radar** tab to spot your highest-volume repeat senders and add custom sender or keyword rules.
+3. **Spot-Check in Gmail:** Copy a rule's shielded search query, paste it into Gmail's search bar, and inspect the **newest 5 and oldest 5** matching messages.
+4. **Move to Trash Only:** Move verified batches to Gmail's **Trash** without emptying Trash immediately—preserving Google's 30-day recovery window alongside your dual offline SQLite backups.
