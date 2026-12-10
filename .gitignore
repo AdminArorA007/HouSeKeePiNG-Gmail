@@ -1,9 +1,4 @@
----
-
-### File 2 of 2: `.gitignore` (Complete Drop-In File)
-
-```gitignore
-# Private Google OAuth2 credentials and tokens (NEVER commit)
+# Private Google OAuth2 credentials, keys, and tokens (NEVER commit)
 client_secret*.json
 token*.json
 *.pem
@@ -11,21 +6,22 @@ token*.json
 .env
 .env.*
 
-# Local SQLite databases, WAL journals, backups, and checksums
+# Local SQLite databases, WAL files, backups, and SHA-256 checksums
 *.sqlite
 *.sqlite3
 *.db
 *.sqlite-wal
 *.sqlite-shm
 *.sha256
+mail-archive-*.sqlite
 last_backup.json
 backups/
 mail-data/
 
-# Local environment overrides
+# Optional local overrides
 config.local.php
 
-# OS and editor artifacts
+# OS and editor metadata
 .DS_Store
 Thumbs.db
 desktop.ini
