@@ -51,7 +51,9 @@ C:\stuff\www\mail\                 # Public web root (safe to commit to GitHub)
 ├── auth.php                       # Google OAuth2 login and token refresh handler
 ├── config.php                     # Security headers, SQLite schema, rules, and backup helpers
 ├── imap_sync.php                  # Read-only IMAP socket client, MIME parser, and HTML converter
-├── README.md                      # Project documentation
+├── SETUP.md                       # Step-by-step installation & Google OAuth2 setup guide
+├── README.md                      # Project overview and architecture documentation
+├── LICENSE                        # MIT License
 └── .gitignore                     # Blocks private tokens, databases, and backups from Git
 
 C:\stuff\mail-data\                # Private storage outside web root (NEVER commit)
@@ -61,3 +63,37 @@ C:\stuff\mail-data\                # Private storage outside web root (NEVER com
 ├── last_backup.json               # Backup verification receipt for the UI reminder banner
 ├── backup-mail.ps1                # Standalone PowerShell dual-backup script
 └── backups\                       # Timestamped SQLite snapshots + .sha256 checksum files
+```
+
+---
+
+## Quick Setup
+
+See **[SETUP.md](SETUP.md)** for full step-by-step instructions.
+
+1. **Requirements:** PHP 8.1+ (`pdo_sqlite`, `openssl`, `curl`, `mbstring`, `dom`, `iconv`) running on a local web server bound to `127.0.0.1` (`localhost`).
+2. **Private Directory:** Create `C:\stuff\mail-data` outside your web root.
+3. **Google OAuth2:** Enable the **Gmail API** in Google Cloud Console, create a Web Application OAuth2 Client ID with redirect URI `http://localhost/mail/auth.php`, and save the downloaded credentials as `C:\stuff\mail-data\client_secret.json`.
+4. **Authorize & Sync:** Open `http://localhost/mail/auth.php` to connect your account, then pull your oldest emails in 50-message batches from `index.php`.
+
+---
+
+## Safe Housekeeping Workflow
+
+1. **Archive & Verify Backups First:** Pull batches locally, connect your external hard drive (`E:\Housekeeping-Gmail-Backups`), and click **Backup Archive** (or run `backup-mail.ps1`) to create SHA-256 verified copies.
+2. **Inspect Top Senders:** Open the **Housekeeping Radar** tab to review your highest-volume senders and add custom sender or keyword rules.
+3. **Spot-Check in Gmail:** Copy a rule's shielded search query into Gmail and inspect the **newest 5 and oldest 5** matching emails.
+4. **Move to Trash Only:** Move verified batches to Gmail's **Trash** without emptying Trash immediately—keeping Google's 30-day safety window alongside your dual offline SQLite backups.
+
+---
+
+## Pre-Beta Notes
+
+* Expect incremental updates to database schema helpers, MIME attachment handling, and search filter controls as real-world archival testing progresses.
+* Your local `mail.sqlite` archive and timestamped `backups/` snapshots remain portable standard SQLite 3 files regardless of future UI changes.
+
+---
+
+## License
+
+[MIT License](LICENSE) — free to use, inspect, and adapt for personal email archiving.
